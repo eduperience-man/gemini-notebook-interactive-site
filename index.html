@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Gemini Notebook 互動網站製作全攻略｜四提問公式與實戰範例指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --secondary-border: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --on-secondary: #ffffff;
+      --secondary-container: #e4eef1;
+      --tertiary: #785008;
+      --tertiary-container: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+      --error-container: #fdeceb;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-container: #e6f2ec;
+      --warning: #d99000;
+      --warning-container: #fcf3db;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Noto Serif TC', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --hairline-rule: 1px solid var(--outline-variant);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --focus-ring: 2.5px solid var(--focus);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.25vw, 2.125rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: var(--subhead-size);
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    p + p {
+      margin-top: var(--space-md);
+    }
+
+    .prose-lead {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      line-height: 1.5;
+      max-width: 58ch;
+      margin-top: var(--space-sm);
+    }
+
+    /* Briefing Dossier Bars & Pills */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+      line-height: 1.2;
+    }
+
+    .dossier-pill--cjk {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .mono-ascii {
+      font-family: var(--font-label);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+
+    /* Quick Jump Navigation inside Hero */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .toc-link:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    /* Figure Cards */
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .figure-card .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .figure-card .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.25rem);
+      line-height: 1.2;
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums tabular-nums;
+      margin-top: var(--space-xs);
+    }
+
+    .figure-card .figure-desc {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+      margin-top: var(--space-xs);
+    }
+
+    /* Sections */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Pipeline SVG Box */
+    .diagram-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .diagram-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+    }
+
+    /* Comparison Split (Default 1-page vs Structured Prompt) */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .white-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .panel-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+
+    .panel-tag--teal {
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }
+
+    .panel-tag--positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+
+    .panel-tag--error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* 4-Prompt Formula Cards */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .formula-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .formula-card-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .formula-quote {
+      background: var(--surface-container);
+      border-left: 3px solid var(--tertiary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      margin-top: auto;
+    }
+
+    /* Annotated Fukuoka Example Strip */
+    .annotated-prompt {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .prompt-segments {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .prompt-seg {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--hairline-rule);
+      align-items: start;
+    }
+
+    .prompt-seg:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .prompt-seg-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      padding-top: var(--space-xs);
+    }
+
+    /* 3 Menu Tables Overview */
+    .menu-trio {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .menu-table-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .clean-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--section-rule);
+    }
+
+    .clean-table td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--hairline-rule);
+      vertical-align: top;
+    }
+
+    .clean-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Interactive Prompt Composer */
+    .composer-shell {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .composer-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--hairline-rule);
+      padding-bottom: var(--space-md);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .composer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .composer-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .field-hint {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      background: var(--background);
+      border: 1px solid var(--secondary-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      min-height: 44px;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .text-area {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--secondary);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .choice-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--secondary-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .choice-chip:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .choice-chip[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Output preview panel */
+    .composer-output {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .output-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .prompt-preview-box {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.9375rem;
+      line-height: 1.75;
+      color: var(--on-surface);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 220px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--secondary-border);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .btn-small {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.85rem;
+    }
+
+    .status-feedback {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--positive);
+      min-height: 1.4em;
+    }
+
+    .status-feedback--warn {
+      color: var(--tertiary);
+    }
+
+    /* Case Studies Explorer */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .case-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    .case-card[hidden] {
+      display: none;
+    }
+
+    .case-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .case-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .case-chip {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    .case-chip--accent {
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    .case-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Dual-Mode Preview inside Credit Card Case */
+    .dual-demo {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: auto;
+    }
+
+    .dual-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .dual-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dual-tab[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .dual-body {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .calc-preview-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .credit-slider {
+      width: 100%;
+      accent-color: var(--data-4);
+      cursor: pointer;
+    }
+
+    .calc-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .calc-metric {
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .calc-metric strong {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary);
+    }
+
+    /* Limitations & Checklist */
+    .pitfall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .pitfall-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--error);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .pitfall-solution {
+      background: var(--positive-container);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    .checklist-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .checklist-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--hairline-rule);
+      padding-bottom: var(--space-md);
+    }
+
+    .checklist-items {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .check-item:hover {
+      background: var(--surface-container);
+    }
+
+    .check-item[data-checked="true"] {
+      background: var(--positive-container);
+      border-color: var(--positive);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--positive);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Container queries */
+    @container (max-width: 360px) {
+      .calc-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .split-grid,
+      .composer-grid {
+        grid-template-columns: 1fr;
+      }
+      .prompt-seg {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+      .figure-card,
+      .composer-shell,
+      .white-panel,
+      .aside-box {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO & OVERVIEW -->
+    <header class="section-block" aria-labelledby="page-title">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill mono-ascii">BRIEFING</span>
+          <span class="dossier-meta">GEMINI NOTEBOOK 實戰攻略 · 11 月 16 日官方「互動式網站」更新解析</span>
+        </div>
+        <span class="dossier-meta mono-ascii">4 FORMULA × 3 MENUS × 6 CASES</span>
+      </div>
+
+      <div>
+        <h1 id="page-title">Gemini Notebook 互動網站製作全攻略</h1>
+        <p class="prose-lead">
+          不用寫半行程式碼、不需架設資料庫，只要在對話框輸入結構化中文指令，約 3 分鐘就能把靜態筆記、幾十頁 PDF 與研究文獻，轉化為可試算、可測驗、手機也能隨身操作的專屬工具。
+        </p>
+      </div>
+
+      <nav class="toc-strip" aria-label="本指南章節導覽">
+        <a class="toc-link" href="#sec-shift"><span class="index-num">01</span> 靜態筆記的進化</a>
+        <a class="toc-link" href="#sec-formula"><span class="index-num">02</span> 四提問公式</a>
+        <a class="toc-link" href="#sec-composer"><span class="index-num">03</span> 三張素材表與組裝器</a>
+        <a class="toc-link" href="#sec-cases"><span class="index-num">04</span> 實測 6 大範例</a>
+        <a class="toc-link" href="#sec-limits"><span class="index-num">05</span> 3 大限制與分享檢查</a>
+      </nav>
+
+      <div class="figure-grid">
+        <article class="figure-card">
+          <span class="figure-label">背景生成實測時間</span>
+          <div class="figure-value">約 3 分鐘</div>
+          <p class="figure-desc">送出需求後對話框先回覆網站大綱，右側「工作室」背景同步生成，無須盯著螢幕乾等。</p>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">核心提問架構</span>
+          <div class="figure-value">4 要素 × 3 表</div>
+          <p class="figure-desc">以「四提問公式」搭配三張點餐素材表，跳脫預設雜亂的一頁式長網頁。</p>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">雲端自動存檔空間</span>
+          <div class="figure-value">約 440 KB</div>
+          <p class="figure-desc">每個互動網頁的雲端儲存上限；寫滿時不會跳警告，長期紀錄工具須加匯出功能。</p>
+        </article>
+      </div>
+    </header>
+
+    <!-- SECTION 01: WHY INTERACTIVE WEBSITES & THE DEFAULT TRAP -->
+    <section id="sec-shift" class="section-block" aria-labelledby="title-shift">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill dossier-pill--cjk">核心觀念</span>
+          <span class="dossier-meta">SECTION 01 · 從被動閱讀到動手操作</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 id="title-shift">為什麼要把資料做成互動網站？</h2>
+      </div>
+
+      <p>
+        Gemini Notebook 過去已能將資料轉成文字摘要、簡報或 Podcast 雙人語音對話，但官方在 11 月 16 日部落格更新中指出：這些形式依然是<strong>靜態且被動</strong>的。新推出的「互動式網站」功能，核心目的正是解決「筆記整理進去卻很難活用」的痛點——把你上傳的幾十萬字 PDF、試算表、YouTube 逐字稿或掃描課文，直接變成每天都能點擊、拖拉、測驗的實用工具。
+      </p>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 880 170" width="100%" role="img" aria-label="Gemini Notebook 互動網站四步驟生成流程圖">
+          <rect x="4" y="16" width="192" height="128" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <text x="20" y="42" fill="var(--secondary)" font-family="var(--font-label)" font-size="12" font-weight="600">STEP 01 · 匯入來源</text>
+          <text x="20" y="70" fill="var(--on-surface)" font-family="var(--font-body)" font-size="15" font-weight="700">填入既有知識庫</text>
+          <text x="20" y="96" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="13">PDF、試算表、掃描檔</text>
+          <text x="20" y="116" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="13">YouTube 逐字稿、深度研究</text>
+
+          <line x1="202" y1="80" x2="224" y2="80" stroke="var(--outline)" stroke-width="2"/>
+          <polygon points="222,74 232,80 222,86" fill="var(--outline)"/>
+
+          <rect x="234" y="16" width="192" height="128" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <text x="250" y="42" fill="var(--secondary)" font-family="var(--font-label)" font-size="12" font-weight="600">STEP 02 · 下達公式</text>
+          <text x="250" y="70" fill="var(--on-surface)" font-family="var(--font-body)" font-size="15" font-weight="700">輸入中文製作指令</text>
+          <text x="250" y="96" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="13">對話框即時回覆</text>
+          <text x="250" y="116" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="13">「預計製作的網站大綱」</text>
+
+          <line x1="432" y1="80" x2="454" y2="80" stroke="var(--outline)" stroke-width="2"/>
+          <polygon points="452,74 462,80 452,86" fill="var(--outline)"/>
+
+          <rect x="464" y="16" width="192" height="128" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <text x="480" y="42" fill="var(--secondary)" font-family="var(--font-label)" font-size="12" font-weight="600">STEP 03 · 背景建置</text>
+          <text x="480" y="70" fill="var(--on-surface)" font-family="var(--font-body)" font-size="15" font-weight="700">右側工作室生成</text>
+          <text x="480" y="96" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="13">實測耗時約 3 分鐘</text>
+          <text x="480" y="116" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="13">期間可先處理其他工作</text>
+
+          <line x1="662" y1="80" x2="684" y2="80" stroke="var(--outline)" stroke-width="2"/>
+          <polygon points="682,74 692,80 682,86" fill="var(--outline)"/>
+
+          <rect x="694" y="16" width="182" height="128" rx="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="710" y="42" fill="var(--on-primary-container)" font-family="var(--font-label)" font-size="12" font-weight="600">STEP 04 · 隨身應用</text>
+          <text x="710" y="70" fill="var(--on-primary-container)" font-family="var(--font-body)" font-size="15" font-weight="700">開箱或下載 HTML</text>
+          <text x="710" y="96" fill="var(--on-primary-container)" font-family="var(--font-body)" font-size="13">點開新分頁／手機自適應</text>
+          <text x="710" y="116" fill="var(--on-primary-container)" font-family="var(--font-body)" font-size="13">匯出 HTML 離線安全分享</text>
+        </svg>
+        <p class="diagram-caption">
+          整個流程不需另外設定資料庫或購買外部工具；只要來源資料愈完整，生出的互動工具就愈精準。
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <article class="aside-box">
+          <span class="panel-tag panel-tag--error">常見踩雷：只打一句「幫我做一個網站」</span>
+          <h3>AI 預設產出「一頁式長網頁」</h3>
+          <p>
+            在實測 LTX2.3 開源影片模型筆記時，僅輸入「幫我做一個網站」雖然能自動做出深色科技風指南（含 8G/12G/24G 顯卡切換與提示詞一鍵複製），但沒有版面規範時，AI 預設會把所有資訊全數塞進同一條長網頁裡，閱讀與查閱仍顯複雜。
+          </p>
+        </article>
+        <article class="white-panel">
+          <span class="panel-tag panel-tag--positive">進階解法：加入版面與功能規範</span>
+          <h3>同一份銀行 PDF，精準客製兩種完全不同的工具</h3>
+          <p>
+            換成一份幾十頁、字小又密麻的銀行信用卡權益手冊 PDF，只要在提示詞加上版面與視覺指令，第一次能鎖定「全螢幕左右雙欄、極簡白底」查權益與避坑條文；第二次不換檔案，改要求「消費金額與期數滑桿、紅白金融儀表板風」，立刻變身帳單利息試算器。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 02: THE 4-PROMPT FORMULA -->
+    <section id="sec-formula" class="section-block" aria-labelledby="title-formula">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill dossier-pill--cjk">核心架構</span>
+          <span class="dossier-meta">SECTION 02 · 艾米的四提問公式</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 id="title-formula">不管丟進什麼資料，一次做對的「四提問公式」</h2>
+        <p>
+          為了讓每次生成都能貼合實際用途且不亂編內容，將提示詞拆解為四個固定模組依序組裝。前兩項依你的情境填寫，後兩項可直接從下一節的素材表勾選。
+        </p>
+      </div>
+
+      <div class="formula-grid">
+        <article class="formula-card">
+          <div class="formula-card-head">
+            <span class="index-num">01</span>
+            <h3>資料來源依據</h3>
+          </div>
+          <p>
+            明確要求 AI 只能依據筆記本內的來源資料建構內容，避免 AI 自行「腦補」不存在的數字、價格或推論。
+          </p>
+          <div class="formula-quote">
+            「根據這份來源資料，嚴禁加入資料以外的數字、景點、價格或推論。」
+          </div>
+        </article>
+
+        <article class="formula-card">
+          <div class="formula-card-head">
+            <span class="index-num">02</span>
+            <h3>目標受眾與使用場景</h3>
+          </div>
+          <p>
+            告訴 AI 這個網頁是給誰用的、會在什麼設備或場合操作，AI 才會主動調整資訊密度與手機版按鈕間距。
+          </p>
+          <div class="formula-quote">
+            「這是給準備去福岡自由行的旅人，在出發前規劃以及在當地用手機快速查閱用。」
+          </div>
+        </article>
+
+        <article class="formula-card">
+          <div class="formula-card-head">
+            <span class="index-num">03</span>
+            <h3>互動元件清單</h3>
+          </div>
+          <p>
+            把希望動手操作的零件名稱明確列出來，讓 AI 知道該做搜尋欄、折疊卡片、滑桿計算器還是錯題重練區。
+          </p>
+          <div class="formula-quote">
+            「包含地區與美食分類篩選、每日行程手風琴折疊卡片，以及行前準備打勾清單。」
+          </div>
+        </article>
+
+        <article class="formula-card">
+          <div class="formula-card-head">
+            <span class="index-num">04</span>
+            <h3>視覺規範與風格</h3>
+          </div>
+          <p>
+            未指定風格時，AI 作品常偏單調或塞入大量幼稚的表情符號。清楚寫出風格關鍵字與禁用規範，質感立刻拉開。
+          </p>
+          <div class="formula-quote">
+            「採用溫暖紙質感排版、純向量圖示，嚴禁使用表情符號與發光特效。」
+          </div>
+        </article>
+      </div>
+
+      <div class="annotated-prompt">
+        <div class="output-head">
+          <h3>實戰拆解示範：把「福岡五天四夜旅遊筆記」組裝成手機旅遊小幫手</h3>
+          <span class="panel-tag panel-tag--teal">影片實測配方</span>
+        </div>
+        <div class="prompt-segments">
+          <div class="prompt-seg">
+            <span class="prompt-seg-label">01 來源依據</span>
+            <span>根據這份福岡旅遊筆記，<strong>嚴禁加入資料以外的景點、價格或推論</strong>，確保行程與價錢完全照筆記走。</span>
+          </div>
+          <div class="prompt-seg">
+            <span class="prompt-seg-label">02 受眾與場景</span>
+            <span>這是給準備去福岡自由行的旅人，在出發前規劃以及在<strong>當地用手機快速查閱</strong>使用。</span>
+          </div>
+          <div class="prompt-seg">
+            <span class="prompt-seg-label">03 互動元件</span>
+            <span>需具備<strong>地區與美食分類篩選</strong>（如天神/中洲搭配拉麵/壽司）、<strong>每日行程手風琴折疊卡片</strong>，以及可自動存檔的<strong>行前準備打勾清單</strong>。</span>
+          </div>
+          <div class="prompt-seg">
+            <span class="prompt-seg-label">04 視覺規範</span>
+            <span>採用<strong>溫暖紙質感排版、純向量圖示</strong>，嚴禁使用表情符號與發光特效。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: 3 MATERIAL MENUS & INTERACTIVE PROMPT COMPOSER -->
+    <section id="sec-composer" class="section-block" aria-labelledby="title-composer">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill dossier-pill--cjk">點餐式工具</span>
+          <span class="dossier-meta">SECTION 03 · 三張實戰素材表與互動組裝器</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 id="title-composer">像點餐一樣挑元件：三張實戰素材表</h2>
+        <p>
+          每次做網頁不用從零苦思寫法。先從下表確認「版面骨架」「互動元件」與「視覺風格」的適用場景，再直接在下方的互動組裝器勾選，一鍵複製完整中文提示詞。
+        </p>
+      </div>
+
+      <!-- 3 Reference Tables -->
+      <div class="menu-trio">
+        <article class="menu-table-card">
+          <div>
+            <span class="index-num">素材表 01</span>
+            <h3 style="margin-top: var(--space-xs);">版面骨架（跳脫一頁式長網頁）</h3>
+          </div>
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>骨架類型</th>
+                <th>最適合的資料與用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>左右雙欄介面</strong></td>
+                <td>查手冊、標準作業流程、條款對照</td>
+              </tr>
+              <tr>
+                <td><strong>網格儀表板</strong></td>
+                <td>數據試算、熱量管理、財務分析</td>
+              </tr>
+              <tr>
+                <td><strong>步驟引導精靈</strong></td>
+                <td>隨堂測驗流程、故障排除指南</td>
+              </tr>
+              <tr>
+                <td><strong>互動時間軸</strong></td>
+                <td>歷史演進、專題簡報、專案進度</td>
+              </tr>
+              <tr>
+                <td><strong>頂部分頁標籤</strong></td>
+                <td>外語學習（會話／單字／測驗分開）</td>
+              </tr>
+              <tr>
+                <td><strong>手風琴折疊手冊</strong></td>
+                <td>手機查詢分日行程，避免一次塞滿螢幕</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="menu-table-card">
+          <div>
+            <span class="index-num">素材表 02</span>
+            <h3 style="margin-top: var(--space-xs);">互動元件（6 大類實用功能）</h3>
+          </div>
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>功能類別</th>
+                <th>可點餐的元件關鍵字</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>查詢過濾類</strong></td>
+                <td>關鍵字即時搜尋欄、分類標籤篩選、手風琴展開卡片</td>
+              </tr>
+              <tr>
+                <td><strong>計算模擬類</strong></td>
+                <td>數值拖動滑桿、即時計算公式與圖表連動</td>
+              </tr>
+              <tr>
+                <td><strong>學習測驗類</strong></td>
+                <td>單選測驗題（附解析）、單字閃卡、錯題重練區</td>
+              </tr>
+              <tr>
+                <td><strong>工具效率類</strong></td>
+                <td>一鍵複製按鈕、語音朗讀／發音按鈕</td>
+              </tr>
+              <tr>
+                <td><strong>狀態紀錄類</strong></td>
+                <td>行前準備打勾清單、本機自動存檔</td>
+              </tr>
+              <tr>
+                <td><strong>備份防呆類</strong></td>
+                <td>支援匯出表格備份（因應雲端上限）</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="menu-table-card">
+          <div>
+            <span class="index-num">素材表 03</span>
+            <h3 style="margin-top: var(--space-xs);">視覺風格（質感關鍵字）</h3>
+          </div>
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>風格關鍵字</th>
+                <th>視覺調性與代表案例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>極簡白底高留白</strong></td>
+                <td>蘋果官網感、純向量圖示（條款查詢）</td>
+              </tr>
+              <tr>
+                <td><strong>現代卡片風</strong></td>
+                <td>清爽區塊搭配純向量圖表（戰國史）</td>
+              </tr>
+              <tr>
+                <td><strong>深色專業科技風</strong></td>
+                <td>低調高對比，適合 AI／技術實戰指南</td>
+              </tr>
+              <tr>
+                <td><strong>日系溫潤紙質感</strong></td>
+                <td>無印風、暖色紙感（旅遊、日文學習）</td>
+              </tr>
+              <tr>
+                <td><strong>紅白金融儀表板風</strong></td>
+                <td>高辨識度財務對比（信用卡利息試算）</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+
+      <!-- Interactive Prompt Composer -->
+      <div class="composer-shell" id="prompt-composer">
+        <div class="composer-header">
+          <div>
+            <span class="panel-tag">互動工具 · 即時組裝提示詞</span>
+            <h3 style="margin-top: var(--space-xs);">「四提問公式」提示詞點餐組裝器</h3>
+          </div>
+          <div class="preset-row" aria-label="載入實戰範例設定">
+            <span class="field-hint">快速載入影片範例：</span>
+            <button type="button" class="btn-secondary btn-small" onclick="applyPreset('fukuoka')">福岡旅遊手冊</button>
+            <button type="button" class="btn-secondary btn-small" onclick="applyPreset('japanese')">日文發音 App</button>
+            <button type="button" class="btn-secondary btn-small" onclick="applyPreset('sengoku')">日本戰國史</button>
+            <button type="button" class="btn-secondary btn-small" onclick="applyPreset('credit')">信用卡計息器</button>
+          </div>
+        </div>
+
+        <div class="composer-grid">
+          <div class="composer-controls">
+            <!-- Step 1 -->
+            <div class="field-group">
+              <label class="field-label" for="inp-source">
+                <span class="index-num">01</span> 資料來源名稱與目標主題
+              </label>
+              <span class="field-hint">說明你上傳的來源是什麼，以及想做成的網站主題。</span>
+              <input id="inp-source" class="text-input" type="text" value="這份福岡旅遊筆記" oninput="updateComposer()">
+              <label class="toggle-row" for="chk-strict">
+                <input id="chk-strict" type="checkbox" checked onchange="updateComposer()">
+                <span><strong>加入防腦補條款：</strong>嚴禁加入資料以外的數字、景點、價格或推論</span>
+              </label>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="field-group">
+              <label class="field-label" for="inp-audience">
+                <span class="index-num">02</span> 目標受眾與使用場景
+              </label>
+              <span class="field-hint">誰要看？在電腦桌面閱讀，還是在現場用手機快速查詢？</span>
+              <textarea id="inp-audience" class="text-area" oninput="updateComposer()">給準備去福岡自由行的旅人，在出發前規劃以及在當地用手機快速查閱用</textarea>
+            </div>
+
+            <!-- Step 3A: Layout -->
+            <div class="field-group">
+              <span class="field-label"><span class="index-num">03-A</span> 版面骨架（單選）</span>
+              <div class="chip-group" id="layout-chips" role="group" aria-label="版面骨架選擇">
+                <button type="button" class="choice-chip" data-value="手風琴折疊與行動端優先排版" aria-pressed="true" onclick="selectSingle('layout', this)">手風琴折疊手冊</button>
+                <button type="button" class="choice-chip" data-value="全螢幕左右雙欄介面" aria-pressed="false" onclick="selectSingle('layout', this)">左右雙欄介面</button>
+                <button type="button" class="choice-chip" data-value="網格儀表板" aria-pressed="false" onclick="selectSingle('layout', this)">網格儀表板</button>
+                <button type="button" class="choice-chip" data-value="頂部分頁標籤（分開各單元，不堆在同一頁）" aria-pressed="false" onclick="selectSingle('layout', this)">頂部分頁標籤</button>
+                <button type="button" class="choice-chip" data-value="可點擊切換的互動時間軸" aria-pressed="false" onclick="selectSingle('layout', this)">互動時間軸</button>
+                <button type="button" class="choice-chip" data-value="步驟引導精靈" aria-pressed="false" onclick="selectSingle('layout', this)">步驟引導精靈</button>
+              </div>
+            </div>
+
+            <!-- Step 3B: Components -->
+            <div class="field-group">
+              <span class="field-label"><span class="index-num">03-B</span> 互動元件（可複選）</span>
+              <div class="chip-group" id="component-chips" role="group" aria-label="互動元件多選">
+                <button type="button" class="choice-chip" data-value="地區與分類標籤篩選" aria-pressed="true" onclick="toggleMulti(this)">分類標籤篩選</button>
+                <button type="button" class="choice-chip" data-value="關鍵字即時搜尋欄" aria-pressed="false" onclick="toggleMulti(this)">關鍵字搜尋欄</button>
+                <button type="button" class="choice-chip" data-value="手風琴折疊展開卡片" aria-pressed="true" onclick="toggleMulti(this)">手風琴展開卡片</button>
+                <button type="button" class="choice-chip" data-value="數值拖動滑桿與即時計算圖表" aria-pressed="false" onclick="toggleMulti(this)">數值滑桿試算</button>
+                <button type="button" class="choice-chip" data-value="單選隨堂測驗（即時標示對錯並附完整解析）" aria-pressed="false" onclick="toggleMulti(this)">單選測驗＋解析</button>
+                <button type="button" class="choice-chip" data-value="錯題本與錯題重練區" aria-pressed="false" onclick="toggleMulti(this)">錯題重練區</button>
+                <button type="button" class="choice-chip" data-value="所有單字與例句皆附上語音朗讀發音按鈕" aria-pressed="false" onclick="toggleMulti(this)">語音發音按鈕</button>
+                <button type="button" class="choice-chip" data-value="一鍵複製按鈕" aria-pressed="false" onclick="toggleMulti(this)">一鍵複製按鈕</button>
+                <button type="button" class="choice-chip" data-value="打勾清單與本機自動存檔" aria-pressed="true" onclick="toggleMulti(this)">打勾清單＋自動存檔</button>
+                <button type="button" class="choice-chip" data-value="支援匯出表格備份（避免 440KB 存檔上限資料遺失）" aria-pressed="false" onclick="toggleMulti(this)">匯出表格備份</button>
+              </div>
+            </div>
+
+            <!-- Step 4: Style -->
+            <div class="field-group">
+              <span class="field-label"><span class="index-num">04</span> 視覺風格（單選）</span>
+              <div class="chip-group" id="style-chips" role="group" aria-label="視覺風格選擇">
+                <button type="button" class="choice-chip" data-value="溫暖紙質感排版（日系無印風）" aria-pressed="true" onclick="selectSingle('style', this)">日系溫潤紙質感</button>
+                <button type="button" class="choice-chip" data-value="極簡白底高留白" aria-pressed="false" onclick="selectSingle('style', this)">極簡白底高留白</button>
+                <button type="button" class="choice-chip" data-value="清爽現代卡片風" aria-pressed="false" onclick="selectSingle('style', this)">現代卡片風</button>
+                <button type="button" class="choice-chip" data-value="深色專業科技風" aria-pressed="false" onclick="selectSingle('style', this)">深色專業科技風</button>
+                <button type="button" class="choice-chip" data-value="清爽紅白金融儀表板風" aria-pressed="false" onclick="selectSingle('style', this)">紅白金融儀表板風</button>
+              </div>
+              <label class="toggle-row" for="chk-vector">
+                <input id="chk-vector" type="checkbox" checked onchange="updateComposer()">
+                <span><strong>防呆視覺規範：</strong>使用純向量程式碼圖示與圖表，嚴禁使用表情符號與發光特效</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Output Column -->
+          <div class="composer-output">
+            <div class="output-head">
+              <div>
+                <span class="dossier-meta">即時組裝完成的指令</span>
+                <h3 style="margin-top: var(--space-xs);">可直接貼入 Gemini Notebook</h3>
+              </div>
+              <span class="index-num" id="prompt-char-count">0 字</span>
+            </div>
+
+            <div class="prompt-preview-box" id="prompt-preview" aria-live="polite"></div>
+
+            <div class="action-row">
+              <button type="button" class="btn-primary" onclick="copyPrompt()">一鍵複製完整提示詞</button>
+              <button type="button" class="btn-secondary" onclick="exportPromptTxt()">下載 .txt 備份</button>
+              <button type="button" class="btn-secondary" onclick="resetComposer(this)">重設為預設值</button>
+            </div>
+            <div class="status-feedback" id="composer-status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: 6 REAL-WORLD CASE STUDIES -->
+    <section id="sec-cases" class="section-block" aria-labelledby="title-cases">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill dossier-pill--cjk">實測拆解</span>
+          <span class="dossier-meta">SECTION 04 · 實測 6 大應用範例全覽</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 id="title-cases">實測 6 大範例：從健康管理到 40 份戰國史料</h2>
+        <p>
+          透過影片實測的六組案例，對照不同來源素材（PDF、掃描課文、深度研究、YouTube/模型筆記）如何配對骨架與互動元件。
+        </p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="範例類別篩選">
+        <button type="button" class="choice-chip" data-filter="all" aria-pressed="true" onclick="filterCases('all', this)">全部 6 大範例</button>
+        <button type="button" class="choice-chip" data-filter="tool" aria-pressed="false" onclick="filterCases('tool', this)">儀表板與計算器</button>
+        <button type="button" class="choice-chip" data-filter="guide" aria-pressed="false" onclick="filterCases('guide', this)">手冊與技術指南</button>
+        <button type="button" class="choice-chip" data-filter="study" aria-pressed="false" onclick="filterCases('study', this)">外語學習與史料</button>
+      </div>
+
+      <div class="case-grid" id="case-grid">
+        <!-- Case 1 -->
+        <article class="case-card" data-category="tool">
+          <div class="case-top">
+            <span class="index-num">範例 01</span>
+            <span class="case-chip case-chip--accent">網格儀表板</span>
+          </div>
+          <h3>168 斷食與外食熱量管理儀表板</h3>
+          <div class="case-meta-row">
+            <span class="case-chip">來源：健康飲食筆記</span>
+            <span class="case-chip">元件：即時重算＋運動滑桿</span>
+          </div>
+          <ul class="case-list">
+            <li>點擊「喝水 +250 毫升」，畫面上方水杯水位立即上升。</li>
+            <li>任選外食餐點後，熱量圓環與蛋白質數據即時重新計算。</li>
+            <li>拖動底下運動時數滑桿，動態預估整體減重／消耗成效，將死板條列變成隨身小教練。</li>
+          </ul>
+        </article>
+
+        <!-- Case 2 -->
+        <article class="case-card" data-category="guide">
+          <div class="case-top">
+            <span class="index-num">範例 02</span>
+            <span class="case-chip case-chip--accent">預設一頁式實測</span>
+          </div>
+          <h3>LTX2.3 開源影片模型實戰指南</h3>
+          <div class="case-meta-row">
+            <span class="case-chip">來源：技術研究筆記</span>
+            <span class="case-chip">風格：深色科技風</span>
+          </div>
+          <ul class="case-list">
+            <li>僅輸入「幫我做一個網站」，約 3 分鐘自動生成深色技術指南。</li>
+            <li>切換 8G / 12G / 24G 顯卡記憶體，量化版本推薦與長條圖連動更新。</li>
+            <li>繪製兩階段採樣曲線對比（官方 8 步 vs 推薦 12 步），精準提示詞皆附「一鍵複製按鈕」。</li>
+          </ul>
+        </article>
+
+        <!-- Case 3 (with live interactive dual-mode demo) -->
+        <article class="case-card" data-category="tool">
+          <div class="case-top">
+            <span class="index-num">範例 03</span>
+            <span class="case-chip case-chip--accent">一源雙做示範</span>
+          </div>
+          <h3>銀行信用卡權益手冊 PDF（雙版本實測）</h3>
+          <div class="case-meta-row">
+            <span class="case-chip">來源：幾十頁銀行官網 PDF</span>
+            <span class="case-chip">重點：同檔案換規範出雙版</span>
+          </div>
+          <p>
+            不換檔案，僅改變提示詞規範，就能讓同一份密密麻麻的條款 PDF 分別變成「清爽查詢工具」與「視覺化利息試算器」：
+          </p>
+
+          <div class="dual-demo">
+            <div class="dual-tabs" role="tablist" aria-label="信用卡 PDF 雙模式切換">
+              <button type="button" class="dual-tab" role="tab" aria-selected="true" onclick="switchCreditMode('terms', this)">版本 A：權益雙欄查詢</button>
+              <button type="button" class="dual-tab" role="tab" aria-selected="false" onclick="switchCreditMode('calc', this)">版本 B：利息試算滑桿</button>
+            </div>
+            <div id="credit-panel-terms" class="dual-body">
+              <strong>極簡白底 × 全螢幕左右雙欄：</strong>左側切換「卡友權益 / 扣款條款」，右側主畫面即時顯示對應條文與「避坑重點」，徹底解決權益與條款混雜難辨的問題。
+            </div>
+            <div id="credit-panel-calc" class="dual-body" hidden>
+              <div class="calc-preview-row">
+                <div><strong>紅白金融儀表板風（模擬互動）：</strong></div>
+                <label for="credit-amount-slider">帳單消費金額：<strong id="credit-amount-val">NT$ 30,000</strong></label>
+                <input id="credit-amount-slider" class="credit-slider" type="range" min="10000" max="100000" step="5000" value="30000" oninput="updateCreditPreview()">
+                <label for="credit-months-slider">分期或未清償期數：<strong id="credit-months-val">6</strong> 期</label>
+                <input id="credit-months-slider" class="credit-slider" type="range" min="3" max="12" step="1" value="6" oninput="updateCreditPreview()">
+                <div class="calc-metrics">
+                  <div class="calc-metric">
+                    <span>全額繳清額外利息</span>
+                    <strong>NT$ 0</strong>
+                  </div>
+                  <div class="calc-metric">
+                    <span>僅繳最低預估累積利息（示意）</span>
+                    <strong id="credit-interest-est">NT$ 1,350</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case 4 -->
+        <article class="case-card" data-category="guide">
+          <div class="case-top">
+            <span class="index-num">範例 04</span>
+            <span class="case-chip case-chip--accent">手機隨身實測</span>
+          </div>
+          <h3>福岡五天四夜自由行旅遊手冊</h3>
+          <div class="case-meta-row">
+            <span class="case-chip">來源：搜尋匯入筆記</span>
+            <span class="case-chip">風格：溫暖紙質感＋無表情符號</span>
+          </div>
+          <ul class="case-list">
+            <li>以四提問公式嚴格鎖定景點與價格，確保不編造行程。</li>
+            <li>手機端打開自動適配尺寸：選「天神／中洲」與「拉麵／壽司」即時過濾店家與營業時間。</li>
+            <li>每日行程採手風琴折疊展開；底部「護照／機票／網卡」打勾清單支援自動存檔。</li>
+          </ul>
+        </article>
+
+        <!-- Case 5 -->
+        <article class="case-card" data-category="study">
+          <div class="case-top">
+            <span class="index-num">範例 05</span>
+            <span class="case-chip case-chip--accent">頂部分頁標籤</span>
+          </div>
+          <h3>會開口發音的日文隨身學習 App</h3>
+          <div class="case-meta-row">
+            <span class="case-chip">來源：雲端硬碟掃描課文</span>
+            <span class="case-chip">風格：日系溫潤無印風</span>
+          </div>
+          <ul class="case-list">
+            <li>頂部分頁把「會話、單字、隨堂測驗」徹底分開，不再全部擠在同一頁。</li>
+            <li>所有單字、例句甚至測驗題目旁皆附「語音朗讀按鈕」，點按即可練習聽力與發音。</li>
+            <li>作答後立刻以綠底色標示對錯並附完整文法解析，答錯題目自動收入右上角「錯題重練區」。</li>
+          </ul>
+        </article>
+
+        <!-- Case 6 -->
+        <article class="case-card" data-category="study">
+          <div class="case-top">
+            <span class="index-num">範例 06</span>
+            <span class="case-chip case-chip--accent">互動時間軸型</span>
+          </div>
+          <h3>日本戰國史 40+ 份文獻互動時間軸</h3>
+          <div class="case-meta-row">
+            <span class="case-chip">來源：深度研究 40 幾份史料</span>
+            <span class="case-chip">風格：現代卡片風</span>
+          </div>
+          <ul class="case-list">
+            <li>透過深度研究匯入龐大歷史文獻與社會轉型資料後，套用素材表一鍵轉為互動時間軸。</li>
+            <li>點擊上方歷史節點即時切換時期，並搭配手風琴卡片折疊細節與頂部關鍵字搜尋欄。</li>
+            <li>自動以純向量程式碼繪製出「結構對比與兵力數據圖表」，適合讀書筆記或專題簡報。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 05: 3 CRITICAL LIMITATIONS & CHECKLIST -->
+    <section id="sec-limits" class="section-block" aria-labelledby="title-limits">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill dossier-pill--cjk">避坑指南</span>
+          <span class="dossier-meta">SECTION 05 · 實測 3 大限制與安全分享規範</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 id="title-limits">動手做之前，必須先知道的 3 個限制</h2>
+        <p>
+          實測過程中發現三個最容易影響成品可用性與資安隱私的細節，建議在提示詞設計與成品分享階段一併處理。
+        </p>
+      </div>
+
+      <div class="pitfall-grid">
+        <article class="pitfall-card">
+          <span class="panel-tag panel-tag--error">限制 01 · 圖片支援</span>
+          <h3>來源圖片無法自動抽出，AI 配圖容易破圖</h3>
+          <p>
+            即使你的來源檔案裡本來就有圖片，系統目前無法自動抽出來放進網頁；若直接叫 AI 自行配圖，生成的外部圖片連結幾乎都會破圖。
+          </p>
+          <div class="pitfall-solution">
+            <strong>實戰解法：</strong>在提示詞明確指定「使用純向量程式碼繪製圖表與圖示」，或先將公開圖片網址貼進來源筆記，再要求 AI 引用。
+          </div>
+        </article>
+
+        <article class="pitfall-card">
+          <span class="panel-tag panel-tag--error">限制 02 · 雲端空間上限</span>
+          <h3>自動存檔上限約 440 KB，寫滿不警告</h3>
+          <p>
+            每個互動網頁分配到的雲端自動存檔空間約為 <strong>440 KB</strong>。最需要注意的風險是：空間快滿時系統<strong>不會跳出任何警告</strong>，而是直接停止寫入。
+          </p>
+          <svg viewBox="0 0 320 56" width="100%" role="img" aria-label="雲端存檔空間上限 440 KB 警示示意圖">
+            <rect x="2" y="8" width="316" height="20" rx="3" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+            <rect x="2" y="8" width="268" height="20" rx="3" fill="var(--data-1)"/>
+            <rect x="270" y="8" width="48" height="20" rx="0 3 3 0" fill="var(--error)"/>
+            <line x1="270" y1="4" x2="270" y2="34" stroke="var(--outline)" stroke-width="1.5"/>
+            <text x="4" y="48" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">0 KB</text>
+            <text x="206" y="48" fill="var(--error)" font-family="var(--font-label)" font-size="11" font-weight="600">440 KB 無警告停止寫入</text>
+          </svg>
+          <div class="pitfall-solution">
+            <strong>實戰解法：</strong>若要做長期追蹤或紀錄類工具（如飲食、學習日誌），務必在提示詞加上「支援匯出表格備份」。
+          </div>
+        </article>
+
+        <article class="pitfall-card">
+          <span class="panel-tag panel-tag--error">限制 03 · 分享隱私（最重要）</span>
+          <h3>千萬不要直接點右上角「共用筆記本」</h3>
+          <p>
+            直接共用整個筆記本會讓對方點進來後，看到你筆記本裡所有原始 PDF、掃描檔與私人研究資料，造成資料外洩風險。
+          </p>
+          <div class="pitfall-solution">
+            <strong>實戰解法：</strong>優先將成品<strong>下載為單一 HTML 檔案</strong>寄給對方。對方不僅完全看不到你的原始資料，就算在<strong>離線狀態</strong>也能直接打開操作。
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive Pre-publish Checklist with Persistence -->
+      <div class="checklist-card">
+        <div class="checklist-head">
+          <div>
+            <span class="dossier-meta">互動式上線前檢核（自動保存進度）</span>
+            <h3 style="margin-top: var(--space-xs);">互動網站製作與分享前檢查清單</h3>
+          </div>
+          <div class="action-row">
+            <span class="index-num" id="checklist-progress">已完成 0 / 4 項</span>
+            <button type="button" class="btn-secondary btn-small" onclick="resetChecklist(this)">重設檢查</button>
+          </div>
+        </div>
+
+        <div class="checklist-items" id="checklist-items">
+          <label class="check-item" data-checked="false">
+            <input type="checkbox" data-check-id="c1" onchange="toggleChecklistItem(this)">
+            <div>
+              <strong>已加入防腦補條款與受眾場景</strong>
+              <div class="field-hint">提示詞開頭註明「嚴禁加入資料以外的數字、景點、價格或推論」，並寫明使用設備（如手機現場查詢）。</div>
+            </div>
+          </label>
+          <label class="check-item" data-checked="false">
+            <input type="checkbox" data-check-id="c2" onchange="toggleChecklistItem(this)">
+            <div>
+              <strong>已指定版面骨架與純向量圖表（禁用表情符號）</strong>
+              <div class="field-hint">避免預設做成雜亂一頁式長網頁，並以純向量程式碼繪圖取代容易破圖的 AI 外部配圖。</div>
+            </div>
+          </label>
+          <label class="check-item" data-checked="false">
+            <input type="checkbox" data-check-id="c3" onchange="toggleChecklistItem(this)">
+            <div>
+              <strong>長期紀錄工具已納入「匯出表格備份」</strong>
+              <div class="field-hint">已考慮 440 KB 雲端存檔無警告停止寫入的限制，確保歷史紀錄可匯出保存。</div>
+            </div>
+          </label>
+          <label class="check-item" data-checked="false">
+            <input type="checkbox" data-check-id="c4" onchange="toggleChecklistItem(this)">
+            <div>
+              <strong>對外分享採用「下載 HTML 檔案」而非共用筆記本</strong>
+              <div class="field-hint">保護原始 PDF 與筆記資料不曝光，同時讓接收者可離線開啟使用。</div>
+            </div>
+          </label>
+        </div>
+        <div class="status-feedback" id="checklist-status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <div>
+        <strong>資料來源：</strong>整理改寫自 YouTube 頻道「T客邦影新聞」影片《90%的人不知道的Gemini Notebook 最新用法：互動網站｜實測 6 大範例：信用卡試算、旅遊手冊、日文發音 App 一次搞定！》逐字稿（AI 語音助教艾米主講），含 11 月 16 日「互動式網站」更新說明。
+      </div>
+      <div>
+        <strong>附註：</strong>範例 03 信用卡利息對比滑桿為依來源描述所建構的介面互動示意，實際費率仍須以發卡銀行條款與個人帳單資料為準。
+      </div>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const PRESETS = {
+      fukuoka: {
+        source: `這份福岡旅遊筆記`,
+        strict: true,
+        audience: `給準備去福岡自由行的旅人，在出發前規劃以及在當地用手機快速查閱用`,
+        layout: `手風琴折疊與行動端優先排版`,
+        components: [
+          `地區與分類標籤篩選`,
+          `手風琴折疊展開卡片`,
+          `打勾清單與本機自動存檔`
+        ],
+        style: `溫暖紙質感排版（日系無印風）`,
+        vector: true
+      },
+      japanese: {
+        source: `這份雲端硬碟掃描的日文課文資料`,
+        strict: true,
+        audience: `給日文學習者作為隨身聽力發音與課後自我測驗使用（手機與電腦皆可操作）`,
+        layout: `頂部分頁標籤（分開各單元，不堆在同一頁）`,
+        components: [
+          `單選隨堂測驗（即時標示對錯並附完整解析）`,
+          `錯題本與錯題重練區`,
+          `所有單字與例句皆附上語音朗讀發音按鈕`
+        ],
+        style: `溫暖紙質感排版（日系無印風）`,
+        vector: true
+      },
+      sengoku: {
+        source: `這 40 幾份日本戰國史與社會轉型研究文獻`,
+        strict: true,
+        audience: `給閱讀歷史筆記與製作專題簡報的研究者快速檢索各時期事件與兵力結構`,
+        layout: `可點擊切換的互動時間軸`,
+        components: [
+          `地區與分類標籤篩選`,
+          `關鍵字即時搜尋欄`,
+          `手風琴折疊展開卡片`
+        ],
+        style: `清爽現代卡片風`,
+        vector: true
+      },
+      credit: {
+        source: `這份銀行官網下載的信用卡權益手冊 PDF`,
+        strict: true,
+        audience: `給持卡人快速查詢卡友權益、避坑條款與試算不同繳款方式的利息費用差異`,
+        layout: `全螢幕左右雙欄介面`,
+        components: [
+          `數值拖動滑桿與即時計算圖表`,
+          `關鍵字即時搜尋欄`
+        ],
+        style: `清爽紅白金融儀表板風`,
+        vector: true
+      }
+    };
+
+    const appState = {
+      source: PRESETS.fukuoka.source,
+      strict: PRESETS.fukuoka.strict,
+      audience: PRESETS.fukuoka.audience,
+      layout: PRESETS.fukuoka.layout,
+      components: PRESETS.fukuoka.components.slice(),
+      style: PRESETS.fukuoka.style,
+      vector: PRESETS.fukuoka.vector,
+      checklist: { c1: false, c2: false, c3: false, c4: false }
+    };
+
+    function buildPromptText() {
+      const srcEl = document.getElementById('inp-source');
+      const strictEl = document.getElementById('chk-strict');
+      const audEl = document.getElementById('inp-audience');
+      const vecEl = document.getElementById('chk-vector');
+
+      const src = srcEl && srcEl.value.trim() ? srcEl.value.trim() : `這份來源資料`;
+      const strict = strictEl ? strictEl.checked : true;
+      const aud = audEl && audEl.value.trim() ? audEl.value.trim() : `一般使用者日常查閱與操作`;
+      const vec = vecEl ? vecEl.checked : true;
+
+      const selectedComps = [];
+      const compBtns = document.querySelectorAll('#component-chips .choice-chip[aria-pressed="true"]');
+      compBtns.forEach(function (btn) {
+        if (btn.dataset.value) selectedComps.push(btn.dataset.value);
+      });
+
+      const layoutBtn = document.querySelector('#layout-chips .choice-chip[aria-pressed="true"]');
+      const layoutVal = layoutBtn && layoutBtn.dataset.value ? layoutBtn.dataset.value : `清晰分區排版`;
+
+      const styleBtn = document.querySelector('#style-chips .choice-chip[aria-pressed="true"]');
+      const styleVal = styleBtn && styleBtn.dataset.value ? styleBtn.dataset.value : `極簡白底高留白`;
+
+      const line1 = strict
+        ? `1. 【資料來源依據】請根據「${src}」幫我製作一個互動式網站，嚴禁加入資料以外的數字、景點、價格或推論。`
+        : `1. 【資料來源依據】請根據「${src}」幫我製作一個互動式網站。`;
+
+      const line2 = `2. 【目標受眾與場景】這是${aud}。`;
+
+      const compText = selectedComps.length > 0 ? selectedComps.join(`、`) : `清晰易讀的互動控制項`;
+      const line3 = `3. 【版面與互動元件】版面請採用「${layoutVal}」，並具備以下互動元件：${compText}。`;
+
+      const line4 = vec
+        ? `4. 【視覺規範與風格】整體請採用「${styleVal}」，所有圖示與圖表皆以純向量程式碼繪製，嚴禁使用表情符號與發光特效。`
+        : `4. 【視覺規範與風格】整體請採用「${styleVal}」。`;
+
+      return `${line1}\n${line2}\n${line3}\n${line4}`;
+    }
+
+    function syncStateFromUI() {
+      const srcEl = document.getElementById('inp-source');
+      const strictEl = document.getElementById('chk-strict');
+      const audEl = document.getElementById('inp-audience');
+      const vecEl = document.getElementById('chk-vector');
+
+      if (srcEl) appState.source = srcEl.value;
+      if (strictEl) appState.strict = strictEl.checked;
+      if (audEl) appState.audience = audEl.value;
+      if (vecEl) appState.vector = vecEl.checked;
+
+      const layoutBtn = document.querySelector('#layout-chips .choice-chip[aria-pressed="true"]');
+      if (layoutBtn && layoutBtn.dataset.value) appState.layout = layoutBtn.dataset.value;
+
+      const styleBtn = document.querySelector('#style-chips .choice-chip[aria-pressed="true"]');
+      if (styleBtn && styleBtn.dataset.value) appState.style = styleBtn.dataset.value;
+
+      const comps = [];
+      document.querySelectorAll('#component-chips .choice-chip[aria-pressed="true"]').forEach(function (btn) {
+        if (btn.dataset.value) comps.push(btn.dataset.value);
+      });
+      appState.components = comps;
+    }
+
+    function renderPromptPreview() {
+      const text = buildPromptText();
+      const previewEl = document.getElementById('prompt-preview');
+      const countEl = document.getElementById('prompt-char-count');
+      if (previewEl) previewEl.textContent = text;
+      if (countEl) countEl.textContent = `${text.length} 字`;
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore transient host state errors
+        }
+      }
+    }
+
+    function updateComposer() {
+      syncStateFromUI();
+      renderPromptPreview();
+      const statusEl = document.getElementById('composer-status');
+      if (statusEl) statusEl.textContent = '';
+      persistState();
+    }
+
+    function selectSingle(group, targetBtn) {
+      const containerId = group === 'layout' ? 'layout-chips' : 'style-chips';
+      const container = document.getElementById(containerId);
+      if (!container || !targetBtn) return;
+      container.querySelectorAll('.choice-chip').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      targetBtn.setAttribute('aria-pressed', 'true');
+      updateComposer();
+    }
+
+    function toggleMulti(targetBtn) {
+      if (!targetBtn) return;
+      const current = targetBtn.getAttribute('aria-pressed') === 'true';
+      targetBtn.setAttribute('aria-pressed', current ? 'false' : 'true');
+      updateComposer();
+    }
+
+    function applyStateToComposerUI(cfg) {
+      const srcEl = document.getElementById('inp-source');
+      const strictEl = document.getElementById('chk-strict');
+      const audEl = document.getElementById('inp-audience');
+      const vecEl = document.getElementById('chk-vector');
+
+      if (srcEl && typeof cfg.source === 'string') srcEl.value = cfg.source;
+      if (strictEl && typeof cfg.strict === 'boolean') strictEl.checked = cfg.strict;
+      if (audEl && typeof cfg.audience === 'string') audEl.value = cfg.audience;
+      if (vecEl && typeof cfg.vector === 'boolean') vecEl.checked = cfg.vector;
+
+      const layoutBtns = document.querySelectorAll('#layout-chips .choice-chip');
+      layoutBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.value === cfg.layout ? 'true' : 'false');
+      });
+
+      const styleBtns = document.querySelectorAll('#style-chips .choice-chip');
+      styleBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.value === cfg.style ? 'true' : 'false');
+      });
+
+      const compSet = Array.isArray(cfg.components) ? cfg.components : [];
+      document.querySelectorAll('#component-chips .choice-chip').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', compSet.indexOf(btn.dataset.value) !== -1 ? 'true' : 'false');
+      });
+    }
+
+    function applyPreset(key) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      applyStateToComposerUI(preset);
+      syncStateFromUI();
+      renderPromptPreview();
+      persistState();
+      const statusEl = document.getElementById('composer-status');
+      if (statusEl) {
+        statusEl.className = 'status-feedback';
+        statusEl.textContent = `已載入範例配方，可直接複製或再微調元件。`;
+      }
+    }
+
+    async function copyPrompt() {
+      const text = buildPromptText();
+      const statusEl = document.getElementById('composer-status');
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+        if (statusEl) {
+          statusEl.className = 'status-feedback';
+          statusEl.textContent = `已複製完整提示詞到剪貼簿，現在可貼入 Gemini Notebook 對話框。`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = 'status-feedback status-feedback--warn';
+          statusEl.textContent = `無法自動存取剪貼簿，請手動選取上方文字複製，或點選「下載 .txt 備份」。`;
+        }
+      }
+    }
+
+    function exportPromptTxt() {
+      const text = buildPromptText();
+      const statusEl = document.getElementById('composer-status');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'gemini-notebook-prompt.txt'
+        });
+      } else {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'gemini-notebook-prompt.txt';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+      if (statusEl) {
+        statusEl.className = 'status-feedback';
+        statusEl.textContent = `已匯出提示詞文字檔（gemini-notebook-prompt.txt）。`;
+      }
+    }
+
+    function resetComposer(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `再次點擊確認重設`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `重設為預設值`;
+      applyPreset('fukuoka');
+    }
+
+    function filterCases(category, targetBtn) {
+      const bar = document.querySelector('.filter-bar');
+      if (bar && targetBtn) {
+        bar.querySelectorAll('.choice-chip').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', 'false');
+        });
+        targetBtn.setAttribute('aria-pressed', 'true');
+      }
+
+      const cards = document.querySelectorAll('#case-grid .case-card');
+      cards.forEach(function (card) {
+        if (category === 'all' || card.dataset.category === category) {
+          card.hidden = false;
+        } else {
+          card.hidden = true;
+        }
+      });
+    }
+
+    function switchCreditMode(mode, targetBtn) {
+      const tabs = document.querySelectorAll('.dual-tabs .dual-tab');
+      tabs.forEach(function (tab) {
+        tab.setAttribute('aria-selected', 'false');
+      });
+      if (targetBtn) targetBtn.setAttribute('aria-selected', 'true');
+
+      const termsPanel = document.getElementById('credit-panel-terms');
+      const calcPanel = document.getElementById('credit-panel-calc');
+      if (termsPanel) termsPanel.hidden = mode !== 'terms';
+      if (calcPanel) calcPanel.hidden = mode !== 'calc';
+    }
+
+    function updateCreditPreview() {
+      const amtSlider = document.getElementById('credit-amount-slider');
+      const moSlider = document.getElementById('credit-months-slider');
+      const amtVal = document.getElementById('credit-amount-val');
+      const moVal = document.getElementById('credit-months-val');
+      const estEl = document.getElementById('credit-interest-est');
+
+      if (!amtSlider || !moSlider) return;
+      const amount = Number(amtSlider.value);
+      const months = Number(moSlider.value);
+
+      if (amtVal) amtVal.textContent = `NT$ ${amount.toLocaleString('en-US')}`;
+      if (moVal) moVal.textContent = `${months}`;
+
+      const annualRate = 0.15;
+      const estimatedInterest = Math.round(amount * (annualRate / 12) * months * 0.6);
+      if (estEl) estEl.textContent = `NT$ ${estimatedInterest.toLocaleString('en-US')}`;
+    }
+
+    function updateChecklistSummary() {
+      const inputs = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+      let done = 0;
+      inputs.forEach(function (input) {
+        const item = input.closest('.check-item');
+        if (input.checked) {
+          done += 1;
+          if (item) item.setAttribute('data-checked', 'true');
+        } else {
+          if (item) item.setAttribute('data-checked', 'false');
+        }
+      });
+      const progEl = document.getElementById('checklist-progress');
+      if (progEl) progEl.textContent = `已完成 ${done} / ${inputs.length} 項`;
+
+      const statusEl = document.getElementById('checklist-status');
+      if (statusEl) {
+        if (done === inputs.length) {
+          statusEl.className = 'status-feedback';
+          statusEl.textContent = `全數檢查完畢！你可以安心生成或匯出 HTML 檔案分享。`;
+        } else {
+          statusEl.textContent = '';
+        }
+      }
+    }
+
+    function toggleChecklistItem(input) {
+      if (!input || !input.dataset.checkId) return;
+      appState.checklist[input.dataset.checkId] = input.checked;
+      updateChecklistSummary();
+      persistState();
+    }
+
+    function resetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `再次點擊確認清空`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `重設檢查`;
+
+      document.querySelectorAll('#checklist-items input[type="checkbox"]').forEach(function (input) {
+        input.checked = false;
+        if (input.dataset.checkId) appState.checklist[input.dataset.checkId] = false;
+      });
+      updateChecklistSummary();
+      persistState();
+    }
+
+    function applyChecklistFromState(savedChecklist) {
+      if (!savedChecklist || typeof savedChecklist !== 'object') return;
+      document.querySelectorAll('#checklist-items input[type="checkbox"]').forEach(function (input) {
+        const id = input.dataset.checkId;
+        if (id && typeof savedChecklist[id] === 'boolean') {
+          input.checked = savedChecklist[id];
+          appState.checklist[id] = savedChecklist[id];
+        }
+      });
+      updateChecklistSummary();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            Object.assign(appState, saved);
+            applyStateToComposerUI(appState);
+            applyChecklistFromState(saved.checklist);
+          }
+        } catch (err) {
+          // Fall back to default state cleanly
+        }
+      }
+
+      renderPromptPreview();
+      updateCreditPreview();
+      updateChecklistSummary();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initApp();
+    });
+  </script>
+</body>
+</html>
